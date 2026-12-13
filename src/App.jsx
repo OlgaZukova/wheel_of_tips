@@ -4,17 +4,35 @@ import './App.css'
 
 function App() {
 const [tips, setTips] = useState("");
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState("");
 
 useEffect(() => {
 fetchTips();
 }, [])
 
 const fetchTips = async () => {
-const response = await fetch(`http://www.boredapi.com/api/activity/`);
-const data = await response.json();
-setTips(data.activity)
-}
+  setLoading(true);
+  setError("");
 
+  try {
+  const response = await fetch(
+    "/.netlify/functions/get-tip");
+    if (!response.ok) {
+      throw new Error("Something went wrong. Please try again.");
+    }
+    const data = await response.json();
+    setTips(data.activity);
+    
+
+} catch (err) {
+  console.error("API ERROR:", err);
+  setError("Unable to load a new activity. Please try again.");
+
+  } finally {
+    setLoading(false);
+  }
+};
 
 
 return (
@@ -22,7 +40,13 @@ return (
 <div className="App">
   <div className="tip-container">
     <p>{tips}</p>
-    <button onClick={fetchTips}>New Tip</button>
+
+    
+    {error && <p className="error">{error}</p>}
+
+    <button onClick={fetchTips} disabled={loading}>
+      {"New Tip"}
+    </button>
   </div>
 </div>
 
